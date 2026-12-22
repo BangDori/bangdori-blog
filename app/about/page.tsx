@@ -63,7 +63,8 @@ function ProfileBackground() {
 }
 
 const EXPERIENCES = [
-  { period: '2026.07 -', company: '크리에이트립', role: 'Forward Deployed Engineer' },
+  { period: '2026.12 -', company: '마이리얼트립', role: 'Product Engineer' },
+  { period: '2026.07 - 2026.11', company: '크리에이트립', role: 'Forward Deployed Engineer' },
   { period: '2025.09 - 2026.06', company: '크리에이트립', role: 'Product Engineer' },
   { period: '2024.06 - 2025.07', company: '주식회사 말달리자', role: 'Frontend Engineer' },
 ];
