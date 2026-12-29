@@ -1,0 +1,45 @@
+name: Slack Discussion Comment Notification
+
+on:
+  discussion_comment:
+    types: [created]
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Slack Notification
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          COMMENT_URL: ${{ github.event.comment.html_url }}
+          COMMENT_AUTHOR: ${{ github.event.comment.user.login }}
+          DISCUSSION_TITLE: ${{ github.event.discussion.title }}
+        run: |
+          # Slack section 블록은 3,000자까지 허용하므로 이스케이프한 뒤의 길이로 자른다.
+          jq -n \
+            --arg title "💬 새 댓글이 달렸습니다!" \
+            --arg body "$COMMENT_BODY" \
+            --arg comment_url "$COMMENT_URL" \
+            --arg author "$COMMENT_AUTHOR" \
+            --arg discussion "$DISCUSSION_TITLE" \
+            'def escape: gsub("&"; "&amp;") | gsub("<"; "&lt;") | gsub(">"; "&gt;");
+            def truncate: if length > 2900 then (.[:2900] | sub("&[a-z]*$"; "")) + "…" else . end;
+            {
+              text: $title,
+              blocks: [
+                {type: "header", text: {type: "plain_text", text: $title}},
+                {type: "section", text: {type: "mrkdwn", text: ($body | escape | truncate)}},
+                {type: "section", fields: [
+                  {type: "mrkdwn", text: "*Discussion*\n\($discussion | escape)"},
+                  {type: "mrkdwn", text: "*작성자*\n\($author | escape)"}
+                ]},
+                {type: "context", elements: [
+                  {type: "mrkdwn", text: "<\($comment_url)|댓글 보기>"}
+                ]}
+              ]
+            }' |
+            curl --fail-with-body --retry 3 \
+              -H 'Content-Type: application/json' \
+              --data-binary @- \
+              "$SLACK_WEBHOOK_URL"
