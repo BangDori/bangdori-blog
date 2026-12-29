@@ -45,7 +45,7 @@ async function main() {
   const { BetaAnalyticsDataClient } = require('@google-analytics/data');
   const propertyId = getRequiredEnv('GA4_PROPERTY_ID');
   const credentials = parseCredentials(getRequiredEnv('GA4_SERVICE_ACCOUNT_JSON'));
-  const discordWebhookUrl = getRequiredEnv('DISCORD_WEBHOOK_URL');
+  const slackWebhookUrl = getRequiredEnv('SLACK_WEBHOOK_URL');
   const siteUrl = process.env.SITE_URL?.trim();
   const customStartDate = process.env.REPORT_START_DATE?.trim();
   const customEndDate = process.env.REPORT_END_DATE?.trim();
@@ -120,53 +120,48 @@ async function main() {
   const audioStarts = parseCount(audioReport.rows?.[0]?.metricValues?.[0]?.value);
   const timeZone = report.metadata?.timeZone || 'GA4 속성 시간대';
 
-  const response = await fetch(discordWebhookUrl, {
+  const title = '📊 GA4 블로그 주간 통계';
+
+  const response = await fetch(slackWebhookUrl, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      embeds: [
+      text: title,
+      blocks: [
+        { type: 'header', text: { type: 'plain_text', text: title } },
         {
-          title: '📊 GA4 블로그 주간 통계',
-          description: `${startDate} 00:00 ~ ${endDate} 23:59의 GA4 방문 통계입니다.`,
-          ...(siteUrl ? { url: siteUrl.replace(/\/$/, '') } : {}),
-          color: 5763719,
-          fields: [
-            {
-              name: '조회수',
-              value: `${pageViews.toLocaleString('ko-KR')}회`,
-              inline: true,
-            },
-            {
-              name: '활성 사용자',
-              value: `${activeUsers.toLocaleString('ko-KR')}명`,
-              inline: true,
-            },
-            {
-              name: '이력서 열기',
-              value: `${resumeOpens.toLocaleString('ko-KR')}회`,
-              inline: true,
-            },
-            {
-              name: '음성 첫 재생',
-              value: `${audioStarts.toLocaleString('ko-KR')}회`,
-              inline: true,
-            },
-            {
-              name: '기준 시간대',
-              value: timeZone,
-              inline: false,
-            },
-          ],
-          timestamp: new Date().toISOString(),
+          type: 'section',
+          text: {
+            type: 'mrkdwn',
+            text: `${startDate} 00:00 ~ ${endDate} 23:59의 GA4 방문 통계입니다.`,
+          },
         },
+        {
+          type: 'section',
+          fields: [
+            { type: 'mrkdwn', text: `*조회수*\n${pageViews.toLocaleString('ko-KR')}회` },
+            { type: 'mrkdwn', text: `*활성 사용자*\n${activeUsers.toLocaleString('ko-KR')}명` },
+            { type: 'mrkdwn', text: `*이력서 열기*\n${resumeOpens.toLocaleString('ko-KR')}회` },
+            { type: 'mrkdwn', text: `*음성 첫 재생*\n${audioStarts.toLocaleString('ko-KR')}회` },
+            { type: 'mrkdwn', text: `*기준 시간대*\n${timeZone}` },
+          ],
+        },
+        ...(siteUrl
+          ? [
+              {
+                type: 'context',
+                elements: [{ type: 'mrkdwn', text: `<${siteUrl.replace(/\/$/, '')}|블로그 열기>` }],
+              },
+            ]
+          : []),
       ],
     }),
   });
 
   if (!response.ok) {
-    throw new Error(`Discord webhook responded with ${response.status}`);
+    throw new Error(`Slack webhook responded with ${response.status}`);
   }
 
   console.log(

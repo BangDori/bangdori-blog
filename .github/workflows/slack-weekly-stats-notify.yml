@@ -1,4 +1,4 @@
-name: Discord Weekly GA4 Stats Notification
+name: Slack Weekly GA4 Stats Notification
 
 on:
   schedule:
@@ -41,11 +41,11 @@ jobs:
             --ignore-scripts \
             @google-analytics/data@7.0.0
 
-      - name: Send weekly GA4 stats to Discord
+      - name: Send weekly GA4 stats to Slack
         env:
           GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
           GA4_SERVICE_ACCOUNT_JSON: ${{ secrets.GA4_SERVICE_ACCOUNT_JSON }}
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
           REPORT_START_DATE: ${{ inputs.report_start_date }}
           REPORT_END_DATE: ${{ inputs.report_end_date }}

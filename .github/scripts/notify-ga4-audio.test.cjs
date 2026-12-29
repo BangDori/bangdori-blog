@@ -47,7 +47,7 @@ for (const period of ['daily', 'weekly']) {
           env: {
             GA4_PROPERTY_ID: '123',
             GA4_SERVICE_ACCOUNT_JSON: '{}',
-            DISCORD_WEBHOOK_URL: 'https://example.invalid/webhook',
+            SLACK_WEBHOOK_URL: 'https://example.invalid/webhook',
             ...(period === 'daily'
               ? { REPORT_DATE: '2026-09-23' }
               : { REPORT_START_DATE: '2026-09-21', REPORT_END_DATE: '2026-09-23' }),
@@ -72,7 +72,8 @@ for (const period of ['daily', 'weekly']) {
     assert.equal(reports.length, 3);
     assert.equal(reports[2].metrics[0].name, 'eventCount');
     assert.equal(reports[2].dimensionFilter.filter.fieldName, 'eventName');
-    const audioField = payload.embeds[0].fields.find((field) => field.name === '음성 첫 재생');
-    assert.equal(audioField.value, '7회');
+    const { fields } = payload.blocks.find((block) => block.fields);
+    const audioField = fields.find((field) => field.text.startsWith('*음성 첫 재생*'));
+    assert.equal(audioField.text, '*음성 첫 재생*\n7회');
   });
 }
