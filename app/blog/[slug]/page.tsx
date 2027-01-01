@@ -68,7 +68,8 @@ export async function generateMetadata({
       images: [ogImage],
     },
     twitter: {
-      card: 'summary_large_image',
+      // 정사각형 프로필 사진은 가로로 긴 큰 카드에서 얼굴이 잘립니다.
+      card: post.coverImage ? 'summary_large_image' : 'summary',
       title: post.title,
       description,
       images: [ogImage],

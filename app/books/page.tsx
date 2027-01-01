@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { GALogger } from '@/components/ga-logger';
 import { getBookPosts } from '@/domains/post/api/notion';
 import { BookGrid } from '@/domains/post/components/BookGrid';
-import { SITE } from '@/lib/site';
+import { DEFAULT_SHARE_IMAGE, SITE } from '@/lib/site';
 
 export const revalidate = 3600;
 
@@ -21,13 +21,13 @@ export const metadata: Metadata = {
     title: '강병준 책장',
     description,
     url: '/books',
-    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: SITE.name }],
+    images: [DEFAULT_SHARE_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
     title: '강병준 책장',
     description,
-    images: ['/opengraph-image'],
+    images: [DEFAULT_SHARE_IMAGE],
   },
 };
 

@@ -103,7 +103,6 @@ function getPostMetadata(page: PageObjectResponse): Post {
         : coverImage,
     createdAt: properties.CreatedAt.type === 'date' ? (properties.CreatedAt.date?.start ?? '') : '',
     updatedAt: properties.UpdatedAt.type === 'date' ? (properties.UpdatedAt.date?.start ?? '') : '',
-    lastEditedAt: page.last_edited_time,
     tag: properties.Tag.type === 'select' ? (properties.Tag.select?.name ?? '') : '',
     slug,
     audioUrl: getPostAudioUrl(slug, process.env.AUDIO_BASE_URL),
