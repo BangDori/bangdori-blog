@@ -1,6 +1,18 @@
 import assert from 'node:assert/strict';
+import { registerHooks } from 'node:module';
 import { test } from 'node:test';
-import { getPostShareImage } from './getPostShareImage.ts';
+
+const root = new URL('../../../', import.meta.url);
+registerHooks({
+  resolve: (specifier, context, nextResolve) =>
+    nextResolve(
+      specifier.startsWith('@/') ? new URL(`${specifier.slice(2)}.ts`, root).href : specifier,
+      context
+    ),
+});
+
+const { getPostShareImage } = await import('./getPostShareImage.ts');
+const { PROFILE_SHARE_IMAGE } = await import('../../../lib/site.ts');
 
 const post = {
   title: 'Getting Things Done',
@@ -16,23 +28,7 @@ test('cover images take priority without fabricated dimensions or altered signed
   });
 });
 
-test('fallback image URLs encode slugs and change when Notion content changes', () => {
-  const first = getPostShareImage({ ...post, lastEditedAt: '2026-10-06T01:00:00.000Z' });
-  const second = getPostShareImage({ ...post, lastEditedAt: '2026-10-06T02:00:00.000Z' });
-  const url = new URL(first.url, 'https://www.bangdori.kr');
-  assert.equal(url.pathname, `/blog/${encodeURIComponent(post.slug)}/opengraph-image`);
-  assert.equal(url.searchParams.get('v'), '2026-10-06T01:00:00.000Z');
-  assert.notEqual(first.url, second.url);
-  assert.equal(first.width, 1200);
-  assert.equal(first.height, 630);
-});
-
-test('fallback version uses modification date, then publication date', () => {
-  for (const [data, expected] of [
-    [post, post.createdAt],
-    [{ ...post, updatedAt: '2026-10-07' }, '2026-10-07'],
-  ]) {
-    const url = new URL(getPostShareImage(data).url, 'https://www.bangdori.kr');
-    assert.equal(url.searchParams.get('v'), expected);
-  }
+test('posts without a cover use the profile photo', () => {
+  assert.equal(getPostShareImage(post), PROFILE_SHARE_IMAGE);
+  assert.equal(getPostShareImage({ ...post, coverImage: '' }), PROFILE_SHARE_IMAGE);
 });
