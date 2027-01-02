@@ -7,7 +7,7 @@ import Footer from '@/components/layouts/Footer';
 import Header from '@/components/layouts/Header';
 import { ThemeProvider } from '@/components/theme/ThemeProvider';
 import { VisitorTracker } from '@/components/VisitorTracker';
-import { DEFAULT_SHARE_IMAGE, SITE } from '@/lib/site';
+import { PROFILE_SHARE_IMAGE, SITE } from '@/lib/site';
 import './globals.css';
 
 const pretendard = localFont({
@@ -43,13 +43,13 @@ export const metadata: Metadata = {
     description: SITE.description,
     url: '/',
     siteName: SITE.name,
-    images: [DEFAULT_SHARE_IMAGE],
+    images: [PROFILE_SHARE_IMAGE],
   },
   twitter: {
-    card: 'summary_large_image',
+    card: 'summary',
     title: SITE.name,
     description: SITE.description,
-    images: [DEFAULT_SHARE_IMAGE],
+    images: [PROFILE_SHARE_IMAGE],
   },
   verification: {
     google: '1MOKYvT_GGBdafHzhizlVbSkJm2MCMq3ochRPEByTmQ',

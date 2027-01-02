@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { JsonLd } from '@/components/JsonLd';
-import { DEFAULT_SHARE_IMAGE, SITE } from '@/lib/site';
+import { PROFILE_SHARE_IMAGE, SITE } from '@/lib/site';
 import { createPersonJsonLd } from '@/lib/structured-data';
 
 const description = 'Product Engineer 강병준입니다.';
@@ -19,13 +19,13 @@ export const metadata: Metadata = {
     title: '강병준',
     description,
     url: '/about',
-    images: [DEFAULT_SHARE_IMAGE],
+    images: [PROFILE_SHARE_IMAGE],
   },
   twitter: {
-    card: 'summary_large_image',
+    card: 'summary',
     title: '강병준',
     description,
-    images: [DEFAULT_SHARE_IMAGE],
+    images: [PROFILE_SHARE_IMAGE],
   },
 };
 
